@@ -123,6 +123,7 @@ function choose(idx,atStart=false){
   if(!atStart){
     wanted=!motion.matches;
     labScene=idx;$('labscene').value=idx;
+    window.ddFlow?.setScene(idx);
     renderMethod(false);
   }
   ensurePlayback();
@@ -254,9 +255,10 @@ $('steps').onclick=e=>{
 $('queries').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   stopCycle();query=+b.dataset.q;renderMethod();
+  window.ddFlow?.setQuery(query);
   $('queries').children[query].focus({preventScroll:true});
 };
-$('labscene').onchange=e=>{labScene=+e.target.value;renderMethod()};
+$('labscene').onchange=e=>{labScene=+e.target.value;renderMethod();window.ddFlow?.setScene(labScene)};
 new IntersectionObserver(([entry])=>{
   labVisible=entry.isIntersecting;
   if(labVisible&&!userStopped){
@@ -324,6 +326,7 @@ function language(){
   $('steps').innerHTML=stageLabels.map((pair,i)=>`<button data-step="${i}"><b>0${i+1}</b>${t(...pair)}</button>`).join('');
   $('labscene').innerHTML=clips.map((_,i)=>`<option value="${i}">${sceneName(i)}</option>`).join('');
   pairUI();playUI();fullscreenUI();cycleUI();renderMethod(false);updateChart();ablate();
+  window.ddFlow?.refreshLanguage();
 }
 $('language').onclick=()=>{english=!english;language()};
 function menuToggle(show){

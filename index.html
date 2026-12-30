@@ -10,8 +10,11 @@
 <link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/parrots-model.webp" as="image">
 <link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="flow.css">
 <script defer src="measurements.js"></script>
 <script defer src="main.js"></script>
+<script defer src="trace-data.js"></script>
+<script defer src="flow.js"></script>
 </head>
 <body id="top">
 <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -33,7 +36,7 @@
  <div class="header-in wrap">
   <a href="#top" class="brand" aria-label="DDColor"><img src="brand.svg" width="34" height="34" alt="">DDColor</a>
   <nav id="nav">
-   <a href="#demo" data-en="Demo" class="active">效果演示</a><a href="#method" data-en="Method">方法解析</a><a href="#study" data-en="Experiments">补充实验</a><a href="#cite" data-en="Citation">论文引用</a>
+   <a href="#demo" data-en="Demo" class="active">效果演示</a><a href="#flow" data-en="Architecture">计算流程</a><a href="#method" data-en="Method">方法解析</a><a href="#study" data-en="Experiments">补充实验</a><a href="#cite" data-en="Citation">论文引用</a>
   </nav>
   <div class="tools"><button id="language"><svg class="i"><use href="#i-world"/></svg><span>EN</span></button><button id="menu" aria-label="导航" aria-controls="nav" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button></div>
  </div>
@@ -82,6 +85,38 @@
    </div>
    <p class="caption" data-en="Drag to compare. Each frame was colorized independently with DDColor-Tiny. No temporal smoothing was applied.">左右拖动分界线对比画面。这里用 DDColor-Tiny 逐帧上色，保留了帧与帧之间的色彩波动。</p>
   </div>
+ </section>
+ <section class="block wrap" id="flow" aria-labelledby="flowTitle">
+  <div class="section-title">
+   <div class="kicker">ARCHITECTURE</div>
+   <h2 id="flowTitle" data-en="How do the two decoders work together?">双解码器怎样协作上色？</h2>
+   <p data-en="Follow the blue feature maps and the purple color queries. Scrub the animation or select a layer to see the data behind a single frame.">蓝色路径还原空间细节，紫色路径更新颜色查询。拖动进度条或点选图中模块，可以细看一帧画面如何上色。</p>
+  </div>
+  <div id="network">
+   <div class="flow-bar">
+    <label class="flow-sample"><span data-en="Scene">场景</span><select id="netScene"></select></label>
+    <div class="flow-queries"><span data-en="Track query">跟踪查询</span><div id="netQueries" role="group"></div></div>
+   </div>
+   <div id="schema"></div>
+   <div class="flow-controls">
+    <button id="netPlay" aria-label="播放流程"><svg class="i"><use href="#i-play"/></svg></button>
+    <button id="netReplay" aria-label="重新播放"><svg class="i" viewBox="0 0 24 24"><path d="M3.8 9.5a8.5 8.5 0 1 1 .7 7m-.9-13v6.3h6.3"/></svg></button>
+    <label for="netSeek" data-en="Animation">演示进度</label>
+    <input type="range" min="0" max="3000" step="1" value="0" id="netSeek">
+    <output for="netSeek" id="netPercent">0%</output>
+    <button id="netRate" aria-label="动画速度">1×</button>
+   </div>
+   <div id="stepsFlow" role="group"></div>
+   <div class="flow-live"><div class="flow-step-detail"><strong id="netTag"></strong><span id="netNote"></span></div><div id="netLayers" role="group"></div></div>
+  </div>
+  <details class="notes flow-notes">
+   <summary data-en="What do the cells and arrows represent?">图中的方格和箭头代表什么？</summary>
+   <div class="readmore">
+    <p data-en="The input to DDColor-Tiny is 256 × 256. Blue maps summarize the root mean square of the features at each location. Labels show the original spatial resolution. The animation uses a smaller grid for legibility.">DDColor-Tiny 的网络输入为 256 × 256。蓝色方格表示各位置的特征强度，取通道均方根后缩小显示。图下注明的是特征图的实际空间分辨率。</p>
+    <p data-en="For the selected query, purple cells show cross-attention weights averaged over eight heads on the first frame of each clip. We pool them into an 8 × 8 grid, take the square root, then rescale each map individually. Darker cells indicate more weight within a map. The colored stack at fusion visualizes a different quantity, the query–pixel dot product after a sigmoid.">紫色方格来自各段视频第一帧的交叉注意力权重，取选中查询的八个注意力头的平均值，再缩至 8 × 8，开平方并逐图归一化。同一张图里颜色越深，权重越大。融合处的彩色叠图则用 sigmoid 显示查询与像素特征的点积。</p>
+    <p data-en="A decoder block reads the image via cross-attention, exchanges information via self-attention, then uses a feed-forward network (FFN). All 100 queries update together. The four selectable examples match the detailed maps below. The timeline is paced for teaching and does not measure inference speed.">每个颜色解码块先通过交叉注意力读取图像，再用自注意力让查询交换信息，最后经过前馈网络（FFN）。100 个查询一起更新，图中可选的四个与下方热图对应。动画按讲解需要分配时长，进度不代表实际推理耗时。</p>
+   </div>
+  </details>
  </section>
  <section class="block wrap" id="method">
   <div class="section-title">
